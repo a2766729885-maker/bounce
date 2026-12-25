@@ -172,7 +172,7 @@ def approval(root,s,calls,*,deferred=(),edited=False):
     if not s.get("video",{}).get("required") or s["ref"].get("replace"):
         raise ValueError("当前不允许生成视频")
     b=(board.active_boards(s) or [{}])[-1]
-    if not b and (s["ref"].get("autonomous") or not s["ref"].get("draft_only")):
+    if not b and not s["ref"].get("draft_only"):
         raise ValueError("请先完成本片的参考板，再提交视频")
     if materials.required(s):
         if not b:

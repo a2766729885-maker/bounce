@@ -16,7 +16,7 @@ from . import tvc_web as web
 
 class LocalWorkspace(unittest.TestCase):
     def setUp(self):
-        self.origin = "http://127.0.0.1:3040"
+        self.origin = "http://127.0.0.1:3041"
         self.temp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.enterContext(patch.object(web, "APP", self.temp))
         self.enterContext(patch.dict(os.environ, {"OPENAI_OFFICIAL_API_KEY": ""}))
@@ -27,8 +27,13 @@ class LocalWorkspace(unittest.TestCase):
     def test_fresh_workspace(self):
         r = self.client.get("/tvc/health", headers={"Origin": self.origin})
         self.assertEqual(r.headers["access-control-allow-origin"], self.origin)
-        self.assertEqual(r.json()["version"], "5.4W")
+        self.assertEqual(r.json()["version"], "5.4T")
         self.assertEqual(self.client.get("/tvc/list").json(), [])
+
+    def test_edition_options(self):
+        self.assertIn(web.PORT, web.DIRECTOR_APPS)
+        self.assertEqual(web.PORT in web.POOL_PORTS, False)
+        self.assertEqual(web.PORT in web.CHOICE_PORTS, False)
 
     def test_new_project_without_key(self):
         r = self.client.post("/tvc/action", headers={"Origin": self.origin},

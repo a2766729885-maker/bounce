@@ -252,11 +252,6 @@ def stage(root, state, calls):
             if name == SET:
                 if sum(x["name"] == SET for x in calls) > 1:
                     raise ValueError("一次提交一块完整参考板，多张图放在 cards 内")
-                if state.get("ref",{}).get("autonomous"):
-                    import visual_plan
-                    b=visual_plan.save(root,state,a,turn)
-                    results[i]=(dict(board=b, next="方案已展示，可随反馈修订。制作卡的 file 可用作实际附件，视频草稿需另行确认。"),[])
-                    continue
                 b = select(state, a, turn)
                 if state.get("ref",{}).get("enabled"):
                     import reference

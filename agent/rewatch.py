@@ -4,7 +4,6 @@ import math
 import hashlib
 
 import board
-import film_choice
 import film_study
 import players
 import works
@@ -33,10 +32,6 @@ def resolve(s,a):
     if type(n)!=int or not 1<=n<=len(rows):
         raise ValueError("请核对实帧来源编号和 group，不可使用任意地址")
     item=rows[n-1]
-    if film_choice.pending(s):
-        chosen=s["film_choice"]
-        if key!=chosen["source"] or n!=chosen["group"]:
-            raise ValueError("请先复看用户选定的主参考")
     ids=[i for i,im in enumerate(evidence.get("media",[]),1)
          if im.get("group")==n and "time" in im and i in item.get("numbers",[])]
     if not ids or not item.get("seconds") or item.get("level") not in ("视频抽帧","用户视频抽帧"):

@@ -1,4 +1,4 @@
-"""V5.4W single-agent loop. Run with --brief ..., resume with --run RUN_ID."""
+"""V5.4T single-agent loop. Run with --brief ..., resume with --run RUN_ID."""
 
 import argparse
 import asyncio
@@ -15,14 +15,11 @@ from react_agent import official
 
 import decisions
 import guidance
-import film_choice
 import film_length
 import board
 import materials
 import person_material
 import reference
-import co_selection
-import autonomy
 import video_agent
 import video_inputs
 import video88
@@ -35,8 +32,6 @@ SYSTEM = guidance.SYSTEM
 
 
 def instructions(state):
-    if autonomy.enabled(state):
-        return autonomy.instructions(state)[0]
     return guidance.build(state)[0]
 
 
@@ -159,11 +154,6 @@ def discussing_choice(state,text):
     if state.get("status")!="choosing":
         return video_agent.consultation(text)
     t=re.sub(r"\s+","",text)
-    if co_selection.enabled(state):
-        if t.startswith("都不喜欢，换一组。"):
-            return False
-        if re.search(r"先别动|先不要做|先别做|先别选|先等等|先别生成|先讨论|先比较|对比一下|哪张|哪支|区别|[?？]$",t):
-            return True
     if re.match(r"^(?:我)?(?:选|选择|就按|按|用|要|更喜欢)(?:方案)?[ABC123一二三](?:吧|做|来|的|[，。,.！!]|$)",t,re.I):
         return False
     if re.search(r"你来决定|你决定|你看着办|就选哪个",t):
@@ -227,8 +217,6 @@ async def refresh_research(root, state, pending=()):
 
 
 async def loop(root, state, limit, registry=None):
-    if state.get("status")=="choosing":
-        return
     if not state.get("pending_video") and not (root/"pending.json").exists():
         materials.resume_legacy(state)
     auth=state.pop("_video_auth",None)
@@ -238,9 +226,7 @@ async def loop(root, state, limit, registry=None):
     if state.get("person_notice"):
         log("画面观察",state["person_notice"]["reason"])
     ref=reference.on(state)
-    if autonomy.enabled(state):
-        definitions=autonomy.tools(state,definitions)
-    elif ref:
+    if ref:
         definitions=reference.tools(definitions,film=state["ref"].get("film",False),
                                     develop=state["ref"].get("develop",False),playback=state["ref"].get("playback",False),
                                     review=state["ref"].get("rewatch",False),scout=state["ref"].get("scout",False),
@@ -276,7 +262,9 @@ async def loop(root, state, limit, registry=None):
                 dict(
                     instructions=instructions(state),
                     tools=definitions,
-                    **official.profile().snapshot(),
+                    model=official.CHAT,
+                    effort=official.EFFORT,
+                    image=official.IMAGE,
                 ),
             )
     stop=state["turn"]+40 if state.get("ref") else 40
@@ -297,12 +285,8 @@ async def loop(root, state, limit, registry=None):
             if ref and not (root/"pending.json").exists() and not (root/f"turn-{turn:02}.json").exists():
                 reference.register_portraits(state)
             original=before_questions(state,turn)
-            if autonomy.enabled(original):
-                policy, trace = autonomy.instructions(original)
-                available, options = autonomy.available(original, definitions), {}
-            else:
-                policy, trace = guidance.build(original)
-                available, options = guidance.tools_for(original, definitions)
+            policy, trace = guidance.build(original)
+            available, options = guidance.tools_for(original, definitions)
             output = await request(
                 root, f"turn-{turn:02}",
                 dict(instructions=policy, tools=available,
@@ -376,23 +360,13 @@ async def loop(root, state, limit, registry=None):
         choosing = ref and not pending and any(c["name"]==reference.CHOICE for c in calls)
         loading = not choosing and any(c["name"] == "load_skill" for c in calls)
         fresh=ref and not pending and not (root/"pending.json").exists()
-        fork=reference.story_fork(state,calls,topics) if fresh and not (choosing or loading or autonomy.enabled(state)) else None
-        if fresh and autonomy.enabled(state) and any(c["name"]==reference.ASK for c in calls) and not choosing:
-            staged=autonomy.stage_look(state,calls)
-        elif choosing or fork:
+        fork=reference.story_fork(state,calls,topics) if fresh and not (choosing or loading) else None
+        if choosing or fork:
             staged=reference.stage_choice(state,calls,topics,fork)
-        elif fresh and autonomy.enabled(state) and any(c["name"]==autonomy.SCOPE for c in calls):
-            staged=await autonomy.scope(state,calls)
         elif loading:
             # Do not pay for or commit decisions composed before the requested guidance arrived.
             staged = {i: (dict(error="先读取技能，下一轮再提交本操作。", no_charge=True, not_sent=True), [])
                       for i,c in enumerate(calls,1) if c["name"] != "load_skill"}
-        elif (fresh and co_selection.enabled(state) and not autonomy.enabled(state)
-              and any(c["name"] in co_selection.SEARCH for c in calls)
-              and any(c["name"] in (board.SET,"render_image",video_agent.RENDER) for c in calls)):
-            # A follow-up can combine a new search with work for an obsolete version.
-            staged={i:(dict(notice="先看检索结果和用户答复，本次未制作。",not_sent=True,no_charge=True),[])
-                    for i,c in enumerate(calls,1) if c["name"] not in co_selection.SEARCH}
         elif (fresh and (wait:=person_material.blocked_trial(state,calls))
               and not any(root.glob(f"tool-{turn:02}-*.json"))):
             # No approval, image upload or sibling job before a missing lead is resolved.
@@ -565,8 +539,6 @@ async def loop(root, state, limit, registry=None):
                          for c,(d,_) in zip(calls,results))
             if searched and not any(materials.candidates(state)):
                 materials.pause(state,"还缺能用于制作的商品实物图。已补查商品来源，未提交生成。")
-        if fresh and not loading:
-            co_selection.offer(state,calls,results)
         write(root / "state.json", state)
         if not ref and (state.get("reminder_turn") == turn or any(
             c["name"]
@@ -586,15 +558,12 @@ async def loop(root, state, limit, registry=None):
         )):
             await refresh_research(root, state)
         (root / "pending.json").unlink(missing_ok=True)
-        if state.get("pool_empty"):
-            log("等待更换参考",state["answer"])
-            return
         if state.get("material_gap"):
             log("等待补充商品",state["answer"])
             return
         if state.get("status")=="choosing":
             await refresh_research(root,state)
-            log("请选择"+state["look"].get("topic",state["look"]["options"][0].get("kind","参考图")),[(i,x["title"]) for i,x in enumerate(state["look"]["options"],1)])
+            log("请选择"+state["look"].get("topic","参考图"),[(i,x["title"]) for i,x in enumerate(state["look"]["options"],1)])
             return
     state["paused_turns"]=True
     write(root / "state.json",state)
@@ -626,8 +595,6 @@ async def batch(root, state, calls, registry=None, staged=None,*,video_jobs=None
                     result=await tool(root,call,slot,state["urls"])
                 elif state.get("ref",{}).get("study_only"):
                     result=({"error":"只做参考片研究，本次不执行制作"},[])
-                elif autonomy.enabled(state) and call["name"] in (reference.works.FIND,reference.development.NAME):
-                    result=await autonomy.search(root,state,json.loads(call["arguments"]))
                 elif call["name"]==reference.development.NAME and state.get("ref",{}).get("develop"):
                     result=await reference.development.search(root,state,json.loads(call["arguments"]))
                 elif call["name"]=="search_videos" and reference.on(state):
@@ -672,7 +639,7 @@ async def batch(root, state, calls, registry=None, staged=None,*,video_jobs=None
                     if (call["name"]==video_agent.THREE or
                             (call["name"]==video_agent.EDIT and (state.get("video") or result[0].get("animated_layers")))):
                         result=await video_agent.review_edit(root,result[0],params)
-                elif call["name"]=="render_image" and (autonomy.enabled(state) or reference.director_study.shots(state)):
+                elif call["name"]=="render_image" and reference.director_study.shots(state):
                     result=await tool(root,call,slot,state["urls"],authored=True)
                 else:
                     result = await tool(root, call, slot, state["urls"])
@@ -701,11 +668,7 @@ async def execute(root, state, limit):
         await video_agent.initialize(state)
         await reference.initialize(root,state)
         state.pop("initializing")
-        if co_selection.enabled(state) and len(film_choice.options(state))>1:
-            co_selection.offer(state,[dict(name="user_media")],[])
         write(root/"state.json",state)
-        if state["status"]=="choosing":
-            return
     async with connect(root) as registry:
         log(
             "已注册工具",
@@ -830,7 +793,6 @@ def main(run_job=None):
     p.add_argument("--defer-video")
     p.add_argument("--recover-video",action="store_true")
     p.add_argument("--pick",type=int)
-    p.add_argument("--picks")
     p.add_argument("--delegate",action="store_true")
     p.add_argument("--reply")
     p.add_argument("--asset", action="append", default=[])
@@ -846,12 +808,8 @@ def main(run_job=None):
         if args.expected and str((root/"state.json").stat().st_mtime_ns)!=args.expected:
             p.error("项目已更新，请刷新")
         state = read(root / "state.json")
-        official.use_project(read(root / "config.json") if (root / "config.json").exists() else state.get("model_profile"))
         pending=state.get("pending_video")
-        if args.picks and (state["status"]!="choosing" or state["look"].get("pool")!="images"
-                or args.pick is not None or args.delegate or not re.fullmatch(r"[1-9]\d*(?:,[1-9]\d*)*",args.picks)):
-            p.error("请从当前的参考图中选择")
-        if (args.reply and not (args.asset or args.approve or args.pick or args.picks or args.delegate
+        if (args.reply and not (args.asset or args.approve or args.pick or args.delegate
                                or args.authorize_video or args.defer_video or args.recover_video)
                 and (state["status"] in ("answered","review","accepted","choosing") or pending or (root/"pending.json").exists())
                 and discussing_choice(state,args.reply)):
@@ -860,7 +818,7 @@ def main(run_job=None):
             return asyncio.run(discuss(root,state,args.reply,args.base))
         # The previous web client put some upload requests in a static review.
         # Only adopt it on a reply, never on GET, retry or approval.
-        if args.reply and state["status"]!="choosing" and (hold:=person_material.waiting(state)):
+        if args.reply and (hold:=person_material.waiting(state)):
             if args.asset:
                 for path in args.asset:
                     pth = Path(path)
@@ -879,7 +837,7 @@ def main(run_job=None):
             if not state.get("video",{}).get("required"):
                 state.pop("person_notice",None)
             # A reply to a production question continues the same work.
-            if state.get("video") and not state.pop("video_question",False) and state["status"]!="choosing":
+            if state.get("video") and not state.pop("video_question",False) and not state.get("look",{}).get("topic"):
                 state["video_feedback_turn"]=state["turn"]
         if pending:
             sent=video_agent.existing(root,pending["turn"])
@@ -908,20 +866,7 @@ def main(run_job=None):
             return
         if state["status"]=="choosing":
             reply=args.reply or ""
-            if co_selection.enabled(state) and (state["look"].get("pool") or state["look"].get("topic")):
-                if args.picks:
-                    pick=list(map(int,args.picks.split(",")))
-                elif args.pick is not None or args.delegate:
-                    pick=0 if args.delegate else args.pick
-                else:
-                    try:
-                        ids=co_selection.typed(reply,len(state["look"]["options"]))
-                    except ValueError as e:
-                        p.error(str(e))
-                    pick=ids if state["look"].get("pool") else (ids[0] if len(ids)==1 else None)
-                    if ids and (len(ids)==1 or state["look"].get("pool")) and re.fullmatch(r"[A-Za-z0-9、,， ]+",reply):
-                        reply=""
-            elif state["look"].get("topic"):
+            if state["look"].get("topic"):
                 pick=args.pick or (0 if args.delegate else None)
                 if pick is None:
                     label=reply.strip().upper()
@@ -935,10 +880,7 @@ def main(run_job=None):
                     else int(reply) if reply.isdecimal() and len(reply)==1 else 0 if reply=="你决定" else None)
             if pick is None and not reply.strip():
                 p.error("请先选择或输入意见")
-            try:
-                reference.select(state,pick,reply)
-            except ValueError as e:
-                p.error(str(e))
+            reference.select(state,pick,reply)
             if _chat_index(state,"choice",state["turn"]) is not None:
                 state.pop("chat_anchor")
             write(root/"state.json",state)
@@ -948,9 +890,7 @@ def main(run_job=None):
                 return print(state["answer"])
             state.pop("interruption",None)
             state["status"]="answered"
-        followup=(co_selection.enabled(state) and state["status"]=="answered" and
-                  state.get("current_version") and not state.get("material_gap") and (args.base or not state.get("revision")))
-        if (state["status"] in ("review","accepted") or followup) and args.reply:
+        if state["status"] in ("review","accepted") and args.reply:
             state["status"]="answered"
             state.pop("change",None)
             state["revision"]=dict(feedback=args.reply,base=args.base or state["current_version"],
@@ -971,29 +911,10 @@ def main(run_job=None):
                 return print(state["answer"])
             imported=[]
             content=attach(root,args.reply,args.asset,imported=imported)
-            close_text(state,"answer",state["turn"],state.pop("answer",""))
+            close_text(state,"answer",state["turn"],state.pop("answer"))
             state["items"].append(dict(role="user", content=content))
-            if co_selection.enabled(state) and not state.get("material_gap"):
-                state.pop("change",None)
-                if imported or re.search(r"感觉|一般|不喜欢|改|换|场景|美术|布景|置景|参考|调整|重做|重新|喜欢|再找",args.reply):
-                    state["visual_feedback"]=state["turn"]
-                if empty:=state.pop("pool_empty",None):
-                    if re.search("再找|继续找|换一|再来|重新搜|重新找",args.reply):
-                        state["pool_retry"]=empty
-                if re.search(r"换(?:个|一个|一版)?(?:创意|故事|剧情|核心方向)|重(?:做|选|想)(?:创意|故事)|重新(?:设计|想|选)(?:创意|故事)",args.reply):
-                    state["retry_topic"]="创意方向"
-                if (not state["ref"].get("offline") and
-                        re.search(r"(?:换|重新找|重选|换一批|换一支|再找).{0,5}(主参考|参考视频|视频参考)",args.reply)):
-                    co_selection.replace_film(state)
             if state.get("material_gap"):
                 asyncio.run(resume_material(root,state,args.reply,imported))
-            elif imported and reference.on(state):
-                photos=[name for name in imported if Path(name).suffix.lower() in PICTURES]
-                state["ref"]["assets"].extend(photos)
-                if photos:
-                    asyncio.run(reference.supply(root,state,photos,[]))
-                if photos and co_selection.enabled(state) and board.active_boards(state):
-                    state["revised_at"]=state["turn"]
             state["status"] = "active"
             if state.get("ref") and "无参考试做" in args.reply and (not reference.available(state) or
                     (reference.director_study.enabled(state) and reference.director_study.declined(state))):
@@ -1010,7 +931,6 @@ def main(run_job=None):
             p.error("项目编号无效")
         root = ROOT / "runs" / (args.new_id or uuid.uuid4().hex)
         root.mkdir(parents=True)
-        official.use_project(None)
         state = dict(
             items=[dict(role="user", content=attach(root, args.brief, args.asset))],
             used=0,
@@ -1019,8 +939,7 @@ def main(run_job=None):
             urls=[],
         )
         files=["assets/"+x.name for x in (root/"assets").glob("*") if x.is_file()]
-        state["ref"]=autonomy.configure(args.brief,files)
-        state["model_profile"]=official.profile().snapshot()
+        state["ref"]=reference.configure(args.brief,files,develop=True)
         state["initializing"]=True
         write(root / "state.json", state)
     log(root.name)

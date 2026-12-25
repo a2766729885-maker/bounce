@@ -24,12 +24,13 @@ from .tvc_conversation import conversation
 BACK = Path(__file__).resolve().parent
 HOME = BACK.parent
 APP = HOME / "agent"
-PORT = OPEN_PORT = 2043
-POOL_PORTS = CHOICE_PORTS = PLAN_PORTS = VIDEO_PORTS = REFERENCE_PORTS = (PORT,)
+PORT = 2040
+POOL_PORTS = CHOICE_PORTS = ()
+PLAN_PORTS = VIDEO_PORTS = REFERENCE_PORTS = (PORT,)
 DIRECTOR_APPS = {PORT: "agent"}
 PY = Path(sys.executable)
 HISTORY = {}
-ORIGINS = {"http://127.0.0.1:3040", "http://localhost:3040"}
+ORIGINS = {"http://127.0.0.1:3041", "http://localhost:3041"}
 LOCK = threading.RLock()
 JOBS = {}
 PRIVATE = {"Cache-Control":"private, no-store", "X-Content-Type-Options":"nosniff"}
@@ -798,7 +799,7 @@ async def tvc(request):
                 raise ValueError("附件合计请控制在 12 MB 以内")
             result=await asyncio.to_thread(start, await request.json())
         elif op=="health":
-            result = {"service":"tvc-live", "version":"5.4W", "stop":True,
+            result = {"service":"tvc-live", "version":"5.4T", "stop":True,
                       "videoApproval":(APP/"video_agent.py").is_file(),
                       "videoPreview":True, "audioUpload":True}
         elif op=="list":

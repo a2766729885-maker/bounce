@@ -39,11 +39,10 @@ def render(root, state, pending):
     </style>"""
     ]
     if state.get("status")=="choosing":
-        if state["look"].get("topic") or state["look"].get("pool"):
+        if state["look"].get("topic"):
             parts.append(f'<h3>{esc(state["look"]["question"])}</h3>')
         for i,opt in enumerate(state["look"]["options"],1):
-            number=i if state["look"].get("pool") else chr(64+i)
-            label=f'{number} · {opt["title"]}' + (' · '+opt["change"] if opt["change"] else "")
+            label=f'{chr(64+i)} · {opt["title"]} · {opt["change"]}'
             parts.append(image(opt["key"],label) if opt["key"] else f'<p>{esc(label)}</p>')
     for b in reversed(boards):
         pending_label = " · 待授权时预览" if b.get("pending") else ""

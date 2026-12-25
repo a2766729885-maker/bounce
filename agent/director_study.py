@@ -3,7 +3,6 @@ import math
 import re
 
 import board
-import film_choice
 import film_length
 import film_study
 from react_agent import vision
@@ -122,7 +121,7 @@ def enabled(s):
 def prior(s):
     """Only completed, non-vetoed findings from this project may drive a decision."""
     skip = set(s["ref"].get("skip", []))
-    return {f["id"]: f for row in s.get("studies", []) if s.get("film_after",-1)<row.get("turn", 0) <= s["turn"]
+    return {f["id"]: f for row in s.get("studies", []) if row.get("turn", 0) <= s["turn"]
             for f in row.get("findings", []) if not skip.intersection(f["keys"])}
 
 
@@ -138,9 +137,7 @@ def _work(s, source, number):
 
 def candidates(s, findings):
     """Prefer a suitable full spot, then an observed passage. Never infer time from a still."""
-    chosen = s.get("film_choice", {}).get("identity")
     films = [f for f in findings if len(f["times"]) >= 2 and f.get("use") != "仅视觉"
-             and (not chosen or film_choice.identity_of(_work(s, f["source"], f["frames"][0])) == chosen)
              and (not shots(s) or f.get("fit") == "主体")
              and (not cast_focus(s) or len(f.get("performance_frames", [])) >= 2)]
     whole = [f for f in films if f.get("use") == "广告整体"]
@@ -228,8 +225,6 @@ def _read(s, entry, index):
         vision.preview_bytes(key)
     if tvc(s):
         work = _work(s, fact["source"], nums[0])
-        if s.get("declined_films") and film_choice.identity_of(work) in s["declined_films"]:
-            raise ValueError("用户已要求换一组，请使用新片源")
         duration = film_length.measured(work)
         use = entry.get("use", "广告片段" if len(times) >= 2 else "仅视觉")
         if work.get("preview_only") or any(im.get("preview_only") for im in images):
@@ -286,12 +281,6 @@ def study(s, args):
     if shots(s):
         all_found = [*prior(s).values(), *findings]
         ids = selectable(s, all_found)
-        if s.get("film_choice", {}).get("identity") and not ids:
-            if rejected:
-                s["film_choice"]["mismatch"] = rejected
-            raise ValueError("没有从用户选定的主参考中取得主体发现，请核对所选片的回执。局部不足请说明原因。")
-        if s.get("film_choice", {}).get("identity"):
-            s["film_choice"]["settled"] = True
         retry = not ids and can_retry(s)
         if ids:
             note = f"主体可参考发现 {ids}。其他发现可单独指导摄影或衔接。"
@@ -326,7 +315,7 @@ def transfer(s, args):
     board.require_text(args, ["choice"])
     if tvc(s):
         ids = selectable(s, prior(s).values())
-        if (ids or s.get("film_choice", {}).get("identity")) and f["id"] not in ids:
+        if ids and f["id"] not in ids:
             raise ValueError(f"已有适用的广告时序，请从发现 {ids} 选择主参考，照片可留作制作参考")
     mid = len(f["frames"]) // 2
     return dict(args, source=f["source"], number=f["frames"][mid],

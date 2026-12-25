@@ -34,8 +34,6 @@ def active(s):
     if not s.get("ref",{}).get("develop"):
         return None
     latest=next((r for r in reversed(s.get("studies",[])) if r.get("development")),None)
-    if latest and latest["turn"]<=s.get("film_after",-1):
-        return None
     if latest and director_study.enabled(s) and latest["development"].get("finding") not in director_study.prior(s):
         return None
     if latest and latest["development"]["key"] in s["ref"].get("skip",[]):
@@ -171,7 +169,7 @@ async def search(root,s,a):
     if options:=data.get("scene_options"):
         d["scene_options"]=options
         if all(o["numbers"] for o in options):
-            data["next"]+=" 根据用户的审美偏好调整场景与调度，在 design.setting 用图号注明取舍依据。" if s["ref"].get("interactive") else " 按 scene_options 图号比较两组实景在同一动作下的效果。在 design.setting 用一句话注明选、舍或组合的依据。"
+            data["next"]+=" 按 scene_options 图号比较两组实景在同一动作下的效果。在 design.setting 用一句话注明选、舍或组合的依据。"
         else:
             data["next"]+=" 置景对照未取得两组不同画面。只按实见图号取舍，不虚构另一组，也不必凑图。"
     if d.get("treatment") and any(len(w.get("times",[])) >= 2 for w in data.get("works",[])):
@@ -243,10 +241,6 @@ def apply(root,s,b,nums,refs,lines,*,text_plate=False):
     if b["production"] and not text_plate and not any(n in b["production"] for n in nums) and not carry and not has_product:
         raise ValueError("请选择适用的制作卡，或承接本项目已生成的图")
     if lines is None:
-        return refs
-    if b.get("preferences") or (s.get("visual_feedback") and b["turn"]>s["visual_feedback"]):
-        # The search hypothesis can be obsolete after a scene change.
-        lines.append(f"本镜结合最新调度和置景：{b['direction']}。{b.get('design',{}).get('setting','')}")
         return refs
     if "finding" not in d:
         lines.append(f"目标效果：{d['principle']}")

@@ -1,4 +1,4 @@
-"""Visual retrieval. Use actual pixels, never a search snippet as a clip."""
+"""Visual retrieval for V5.4T. Use actual pixels, never a search snippet as a clip."""
 import asyncio
 import hashlib
 from bisect import bisect_left
@@ -399,7 +399,7 @@ async def find(root,question,work_query,visual_query,photo_query="",*,film=False
     cast_query=work_terms(cast_query,watch=False)
     if brand_query.casefold()==work_query.removeprefix(YT_PREFIX).casefold():
         brand_query=""
-    if not work_query and not (supplement and any((visual_query,visual_retry,photo_query,product_query,cast_query,brand_query))):
+    if not work_query and not (supplement and any((visual_query,visual_retry,photo_query,product_query,cast_query))):
         return {"error":"请填写作品检索词","not_sent":True},[]
     if intent is not None:
         goals=dict(basis=True,open=True,work=work_query,visual=visual_query or visual_retry,brand=brand_query,

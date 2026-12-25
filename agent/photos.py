@@ -247,7 +247,7 @@ async def openverse(root, query):
             timeout=12,
             trust_env=False,
             follow_redirects=False,
-            headers={"User-Agent": "TVC-Study/5.4V (reference research)"},
+            headers={"User-Agent": "TVC-Study/5.4T (reference research)"},
         ) as client:
             raw = await get_bytes(
                 client,

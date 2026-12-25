@@ -6,8 +6,6 @@ import development
 import director_study
 import materials
 import reference
-import co_selection
-import film_choice
 import video_agent
 import video_inputs
 from react_agent import skills
@@ -21,7 +19,7 @@ SYSTEM = f"""你是在线创作品牌短片和视觉作品的助手，负责创�
 
 重要决定前检查依据。用户素材优先，缺参考时主动找成熟作品，遵守不联网等限制。看过实际画面再提炼有效方法，把适用的原理转化为本片自己的选择。遇到新问题可随时补查。说明关键选择、依据和未验证之处，不输出内部思维过程。
 
-已加载方法够用就直接做，需要其他方法可单独调用 load_skill。技能不改变授权和任务范围。
+各阶段先看本轮已加载的方法。够用就直接做，缺资料按权限补查，缺方法先单独调用 load_skill，收到正文再继续。技能不改变授权和任务范围。
 name 填下列名称。仅 tvc-direction 可选章，其余 chapter 填空字符串。
 {SKILL_INDEX}
 
@@ -78,10 +76,6 @@ def select(s):
         if not cfg and re.search("TVC|品牌短片|广告片", brief, re.I):
             return "分镜", [(DIRECTOR,"设计分镜")], "用 set_reference_board 选定参考。"
         return "", [], ""
-    if s.get("pool_retry"):
-        return "更换参考", [(SCOUT,"")], "按新偏好另找一批，不沿用用户否定的图或片。"
-    if film_choice.pending(s):
-        return "复看选片", [(DIRECTOR,"看片")], "只复看用户选中的预览。"
     if cfg.get("replace"):
         return "更换参考", [(VISUAL,"")] + ([(SCOUT,"")] if cfg.get("scout") else []), "换一组来源后用 ask_look 展示。"
     if (s.get("revision",{}).get("turn") == previous or
@@ -196,31 +190,13 @@ def choice_topics(s, phase):
     return [topic for topic in topics if not reference.choice_answered(s,topic)]
 
 
-def confirm_topic(s,phase):
-    if not co_selection.enabled(s):
-        return None
-    if topic:=s.get("retry_topic"):
-        return topic
-    if (phase in ("发展方案","定分镜","已有素材制作") and not s.get("boards")
-            and "创意方向" in choice_topics(s,phase)):
-        return "创意方向"
-
-
 def build(s):
     phase, automatic, note = select(s)
     lines = [SYSTEM]
     if phase:
         lines.append(f"当前任务 · {phase}\n{note}")
     topics=choice_topics(s,phase)
-    if co_selection.enabled(s):
-        lines.append(co_selection.prompt(s))
-        if topic:=confirm_topic(s,phase):
-            lines.append(f"此刻只用 ask_choice 确认{topic}，等用户答复。开放创意给两个有画面感的想法并推荐一个。"
-                         "已有明确故事可只给一项确认，保留指定主体和用户要求。被否定就换方案。")
-        elif phase in ("发展方案","定分镜","重审创作选择","修改反馈","修改镜头","在线制作"):
-            lines.append("场景检索后系统会展示真实候选，不必为各图预写方案。若必须推翻已确认的创意或改主角，"
-                         "先单独 ask_choice 或以「等待你确认」开头询问。普通调整直接做。")
-    elif "创意方向" in topics:
+    if "创意方向" in topics:
         lines.append("开放创意先给两种有画面感的方向。凡故事、主角关系、谁完成反转或核心视觉有不同方案，"
                      "即使有明确推荐，也先单独 ask_choice 让用户选。先选再为其中一路查置景、造型和定分镜。"
                      "保留指定主角，新增重要配角要让用户看见区别。只剩技术细节、已有明确故事或用户委托就直接推进。")
@@ -295,17 +271,6 @@ def tools_for(s, definitions):
     """A mandatory operation may be preceded by a read, never replaced with a write."""
     if not reference.on(s):
         return definitions, {}
-    phase=select(s)[0]
-    if co_selection.enabled(s):
-        definitions=[t for t in definitions if t["name"]!=reference.ASK]
-        if retry:=s.get("pool_retry"):
-            name="find_references" if retry=="films" else "search_images"
-            if search:=[t for t in definitions if t["name"]==name]:
-                return search,dict(tool_choice="required",parallel_tool_calls=False)
-        if rewatch:=film_choice.tools_for(s,definitions):
-            return rewatch
-        if topic:=confirm_topic(s,phase):
-            return [reference.choice_tool([topic],confirm=topic=="创意方向")],dict(tool_choice="required",parallel_tool_calls=False)
     # A user question must remain an unforced follow-up even after a lookup.
     decision = s
     if s.get("skill_next") and s["skill_next"]["after"]==s.get("revision",{}).get("turn"):
@@ -319,13 +284,9 @@ def tools_for(s, definitions):
         if not s.get("skill_next") and any(t["name"]=="load_skill" for t in tools):
             options["tool_choice"] = "required"
     # Added at request time so an older project's frozen tool manifest also works.
-    topics=choice_topics(s,phase)
-    if (co_selection.enabled(s) and phase in ("修改反馈","修改镜头","重审创作选择","定分镜")
-            and reference.choice_answered(s,"创意方向") and not s.get("pending_video")
-            and s["project_choices"]["创意方向"]["turn"] < s["turn"]):
-        topics.append("创意方向")
+    topics=choice_topics(s,select(s)[0])
     if topics and (not choice or not isinstance(choice,dict) or choice["name"]==development.NAME):
-        tools=[*tools,reference.choice_tool(topics,confirm=co_selection.enabled(s) and topics==["创意方向"])]
+        tools=[*tools,reference.choice_tool(topics)]
         if isinstance(choice,dict):
             options["tool_choice"]="required"
     return tools, options

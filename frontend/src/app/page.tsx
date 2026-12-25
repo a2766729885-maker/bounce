@@ -6,7 +6,7 @@ import { TVCThread } from "@/components/thread/tvc-thread";
 
 function Workspace() {
   const project = useSearchParams().get("project") ?? "";
-  return <TVCThread id={project} edition="54w" />;
+  return <TVCThread id={project} edition="54t" />;
 }
 
 export default function Page() {
