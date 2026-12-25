@@ -94,7 +94,7 @@ TOOLS = [
         "生成或编辑一张图片并返回画面。可附本项目已有图片、用户参考图或合成图。",
         prompt="实际生图指令",
         ratio="可选 " + ", ".join(SIZES),
-        reference=f"参考图相对路径，本项目最多{official.image_limit()}张，多个用竖线 | 分隔。无则填空字符串",
+        reference="参考图相对路径，最多4张，多个用竖线 | 分隔。无则填空字符串",
     ),
     fn("view_image", "查看已生成或导入的图片。", file="项目图片相对路径"),
 ]
@@ -152,10 +152,8 @@ async def tool(root, call, slot, urls, *, authored=False):
     inp = args["prompt"]
     if ref:
         refs = [x.strip() for x in ref.split("|")]
-        if len(refs) > official.image_limit():
-            return {"error": f"本项目每次生图至多附 {official.image_limit()} 张参考图"}, []
-        if not all(valid(x) for x in refs):
-            return {"error": "请提供有效的项目图片路径"}, []
+        if len(refs) > 4 or not all(valid(x) for x in refs):
+            return {"error": "请提供至多四张有效项目图片路径"}, []
         content = [dict(type="input_text", text=inp)]
         for i, file in enumerate(refs, 1):
             content.extend(
@@ -165,12 +163,11 @@ async def tool(root, call, slot, urls, *, authored=False):
                 ]
             )
         inp = [dict(role="user", content=content)]
-    image_model = official.profile().image
     body = dict(
         tools=[
             dict(
                 type="image_generation",
-                model=image_model,
+                model=official.IMAGE,
                 quality="medium",
                 size=SIZES[args["ratio"]],
                 output_format="png",
@@ -187,7 +184,7 @@ async def tool(root, call, slot, urls, *, authored=False):
         input=inp,
     )
     output = await request(root, f"image-{slot:02}", body,
-                           image_settings=dict(model=image_model,ratio=args["ratio"],
+                           image_settings=dict(model=official.IMAGE,ratio=args["ratio"],
                                size=body["tools"][0]["size"],quality=body["tools"][0]["quality"],
                                format=body["tools"][0]["output_format"],prompt=args["prompt"],
                                references=refs if ref else []))

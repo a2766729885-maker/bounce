@@ -82,8 +82,6 @@ def hydrate(items, root):
 async def request(root, name, body, *, image_settings=None, skill_trace=None):
     path = root / (name + ".json")
     fingerprint = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
-    options = official.profile().options("image" if image_settings is not None else "chat")
-    immediate = None
     proxy = urllib.request.getproxies().get("https")
     async with httpx.AsyncClient(
         base_url=official.BASE + "/",
@@ -113,15 +111,10 @@ async def request(root, name, body, *, image_settings=None, skill_trace=None):
                 await asyncio.sleep(2**attempt)
             meta.raise_for_status()
             supported = {m["id"] for m in meta.json()["data"]}
-            needed = {options["model"]}
-            if image_settings is not None:
-                needed.add(image_settings["model"])
-            if missing := needed - supported:
-                raise RuntimeError("当前项目模型不可用，请核对模型访问权限 " + "、".join(sorted(missing)))
+            if not {official.CHAT, official.IMAGE} <= supported:
+                raise RuntimeError("模型不可用")
             info = dict(
-                client_id=str(uuid.uuid4()), hash=fingerprint, started=time.time(),
-                requested_model=options["model"], effort=options.get("reasoning", {}).get("effort"),
-                background=options.get("background", False),
+                client_id=str(uuid.uuid4()), hash=fingerprint, started=time.time()
             )
             # Local observability only. The trace is never sent to the model.
             if skill_trace is not None:
@@ -138,9 +131,15 @@ async def request(root, name, body, *, image_settings=None, skill_trace=None):
                         raise asyncio.CancelledError
                     res = await c.post(
                         "responses",
-                        json={**body, **options, "store": False},
+                        json=dict(
+                            model=official.CHAT,
+                            reasoning={"effort": official.EFFORT},
+                            background=True,
+                            store=False,
+                            **body,
+                        ),
                         headers={"X-Client-Request-Id": info["client_id"]},
-                        timeout=httpx.Timeout(180 if info["background"] else 660, connect=12),
+                        timeout=httpx.Timeout(180, connect=12),
                     )
                     break
                 except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout) as exc:
@@ -177,24 +176,18 @@ async def request(root, name, body, *, image_settings=None, skill_trace=None):
             info["task"] = data["id"]
             write(path, info)
             log(name, "已提交")
-            if data.get("status") and data["status"] not in ("queued", "in_progress"):
-                # A synchronous result with store=False may not be available for a later GET.
-                immediate = data
         for _ in range(120):
-            if immediate is not None:
-                v, immediate = immediate, None
-            else:
-                await asyncio.sleep(4)
-                try:
-                    res = await c.get("responses/" + info["task"])
-                    if res.status_code == 429 or res.status_code >= 500:
-                        continue
-                    if res.status_code in (404, 410):
-                        write(path, dict(info, lookup_http=res.status_code))
-                    res.raise_for_status()
-                    v = res.json()
-                except (httpx.TransportError, ValueError):
+            await asyncio.sleep(4)
+            try:
+                res = await c.get("responses/" + info["task"])
+                if res.status_code == 429 or res.status_code >= 500:
                     continue
+                if res.status_code in (404, 410):
+                    write(path, dict(info, lookup_http=res.status_code))
+                res.raise_for_status()
+                v = res.json()
+            except (httpx.TransportError, ValueError):
+                continue
             if v["status"] in ("queued", "in_progress"):
                 continue
             info.update(

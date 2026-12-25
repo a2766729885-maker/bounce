@@ -104,7 +104,8 @@ async def hosted(mode, query, url="", *, target_seconds=None):
     if mode == "page" and not clean_url(url):
         raise ValueError("无效页面")
     body = dict(
-        **official.profile().options("search"),
+        model=official.CHAT,
+        reasoning={"effort": official.EFFORT},
         tools=[provider],
         tool_choice="required",
         include=include,

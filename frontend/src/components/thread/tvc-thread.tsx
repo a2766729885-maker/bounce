@@ -42,7 +42,7 @@ import {
 } from "./tvc-video-draft";
 import type { Options } from "./tvc-video-editor";
 
-const editions = [{ id: "54w", version: "5.4W", title: "自主创作" }] as const;
+const editions = [{ id: "54v", version: "5.4V", title: "参考共选" }] as const;
 type Edition = (typeof editions)[number]["id"];
 type Card = ReferenceOption & {
   kind?: "创意方向" | "制作方式" | "画面方向" | "参考图片" | "主参考视频";
@@ -206,7 +206,7 @@ function service(API: string) {
   }
   return { file, call, videoInput };
 }
-const services = { "54w": service("http://127.0.0.1:2043/tvc/") };
+const services = { "54v": service("http://127.0.0.1:2042/tvc/") };
 
 function errorText(e: unknown) {
   return e instanceof Error && !e.message.includes("fetch")
@@ -660,7 +660,7 @@ function showLatest(thread: HTMLDivElement | null) {
 
 export function TVCThread({ id, edition }: { id: string; edition: Edition }) {
   const { file, call, videoInput } = services[edition];
-  const autonomous = true;
+  const autonomous = false;
   const sharedReferences = true;
   const coDesign = true;
   const chatMode = true;

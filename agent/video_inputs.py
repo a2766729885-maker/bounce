@@ -287,7 +287,7 @@ def _captions(rows):
     groups={}
     for index,role in sorted(rows):
         groups.setdefault(role,[]).append(str(index))
-    return "".join(f"\n参考图{'、'.join(numbers)}{_USES.get(role,role)}。" for role,numbers in groups.items())
+    return "".join(f"\n参考图{'、'.join(numbers)}{_USES[role]}。" for role,numbers in groups.items())
 
 
 def update_captions(prompt, old, new):
@@ -297,8 +297,6 @@ def update_captions(prompt, old, new):
         body,_,line=prompt.rpartition("\n")
         match=re.fullmatch(r"参考图([1-9]\d*(?:、[1-9]\d*)*)(.+)。",line)
         role=next((r for r,use in _USES.items() if match and use==match[2]),None)
-        if match and match[2].startswith("按制作卡取用「") and match[2].endswith("」"):
-            role=match[2]
         if not role:
             break
         prompt=body
@@ -342,10 +340,7 @@ def complete_inputs(state,calls,batch,*,root=None):
             if card["file"] in args["images"] or not _planned(card,reasons.get(n)):
                 continue
             images=[*args["images"],card["file"]]
-            purpose=card["role"]
-            if state.get("ref",{}).get("autonomous") and card.get("adapt"):
-                purpose="按制作卡取用「"+" ".join(card["adapt"].split())+"」"
-            use=(len(images),purpose)
+            use=(len(images),card["role"])
             candidate=dict(args,mode="reference",images=images,
                            prompt=original+_captions([*added.values(),use]))
             try:

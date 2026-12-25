@@ -1,8 +1,10 @@
 # Bounce
 
-**对话式 AI 广告创作工作台** · V5.4W · Windows · [MIT](LICENSE)
+**对话式 AI 广告创作工作台** · V5.4V 参考共选 · Windows · [MIT](LICENSE)
 
-用一句话描述想拍的短片。Bounce 可以查找参考作品、分析镜头、提出创意，和你一起确定画面，再准备图片和视频生成请求。你可以随时提出修改意见，也可以把具体的创作选择交给 Agent。
+可以从有实际抽帧的候选广告中选择主参考，确认核心创意，再从候选图里多选喜欢的画面。补充「只借图 2 的光线和图 5 的空间，人物别变」，Agent 会据此调整调度和分镜。也可以交给 Agent 选择。
+
+[当前主线 V5.4W](https://github.com/a2766729885-maker/bounce/tree/main) · [导演创作 V5.4T](https://github.com/a2766729885-maker/bounce/tree/v5.4t) · [参考共选 V5.4V](https://github.com/a2766729885-maker/bounce/tree/v5.4v)
 
 <p>
   <img src="frontend/public/inspiration/run.png" width="24%" alt="运动时尚">
@@ -24,15 +26,15 @@
 
 ## 本地运行
 
-本仓库提供 V5.4W 的独立 Web 版本。建议使用 Windows 11、64 位 Python 3.13、Node.js 24（含 npm）和 Microsoft Edge。公开网页取景和本地 Three.js 渲染使用 Edge，部分排版与剪辑功能依赖 Windows 字体和进程接口。
+本仓库提供 V5.4V 的独立 Web 版本。建议使用 Windows 11、64 位 Python 3.13、Node.js 24（含 npm）和 Microsoft Edge。公开网页取景和本地 Three.js 渲染使用 Edge，部分排版与剪辑功能依赖 Windows 字体和进程接口。
 
 ### 1. 安装
 
 在 PowerShell 中执行以下命令。
 
 ```powershell
-git clone https://github.com/a2766729885-maker/bounce.git
-cd bounce
+git clone --branch v5.4v https://github.com/a2766729885-maker/bounce.git bounce-v54v
+cd bounce-v54v
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 npm.cmd ci --prefix frontend
@@ -49,13 +51,8 @@ Copy-Item .env.example .env
 | --- | --- |
 | `OPENAI_OFFICIAL_API_KEY` | 开始创作时需要。对话、检索和生图使用 OpenAI API。 |
 | `TVC_88_VIDEO_KEY` | 可选。连接 88API 查询视频模型并提交用户确认过的任务。 |
-| `TVC54W_CHAT_MODEL` | 支持 Responses API、工具调用与读图的主模型。按自己账号的权限选择。 |
-| `TVC54W_SEARCH_MODEL`、`TVC54W_IMAGE_HOST_MODEL` | 分别指定执行搜索和调用生图工具的模型。留空时沿用主模型。 |
-| `TVC54W_IMAGE_MODEL` | 生图模型。 |
-| `TVC54W_REASONING_EFFORT`、`TVC54W_BACKGROUND` | 设为 `off` 可省略推理强度，后台模式设为 `0` 可使用同步响应。 |
-| `TVC54W_IMAGE_LIMIT` | 单次生图的参考附件数量上限，默认 8，可设 1–16。实际还受服务商限制。 |
 
-[配置示例](.env.example)沿用开发环境的模型名称。模型可用性取决于各自的 API 账号。修改模型设置后重启后端并新建项目，已有项目沿用创建时保存的模型配置。
+这个历史版本沿用[原版模型配置](agent/backend/src/react_agent/official.py)，默认使用 <code>gpt-6.3-astra</code>、高推理强度及 <code>gpt-image-2</code>。若账号不可用，请在上述文件中按需调整 <code>CHAT</code>、<code>EFFORT</code> 和 <code>IMAGE</code>，再重启服务。主模型需要支持 Responses API、后台请求、读图及工具调用。
 
 ### 3. 启动
 
@@ -71,14 +68,14 @@ Copy-Item .env.example .env
 npm.cmd run dev --prefix frontend
 ```
 
-打开 [Bounce 工作台](http://127.0.0.1:3040)。[后端状态](http://127.0.0.1:2043/tvc/health) 应显示 `5.4W`。关闭服务时在两个终端分别按 `Ctrl+C`。
+打开 [Bounce 工作台](http://127.0.0.1:3042)。[后端状态](http://127.0.0.1:2042/tvc/health) 应显示 `5.4V`。关闭服务时在两个终端分别按 `Ctrl+C`。
 
 ## 使用边界
 
 - **费用**　发送需求可能产生对话、读图和搜索费用。自动出图开关默认关闭。视频授权独立于出图授权。停止本地任务无法撤销服务商已接收的请求。
 - **数据**　项目记录及素材保存在 `agent/runs/`，参考缓存保存在 `agent/backend/.references/`。使用在线模型和搜索时，请求内容、相关素材或检索词会发送给相应服务。请只使用有权处理的素材。勿将密钥放入前端、提交记录或问题截图。
 - **运行范围**　工作台只监听本机回环地址，面向单机使用。公开播放器的地区、登录和播放限制可能导致无法取得画面。没有可用的视频服务时，可以先研究参考和制作分镜。
-- **发布范围**　仓库保留独立运行的工作台、Agent 和内置 Studio 工具。历史版本、个人项目、下载的参考素材与依赖本机插件的 Illustrator 桥接未随仓库分发。
+- **发布范围**　仓库保留独立运行的工作台、Agent 和内置 Studio 工具。其他版本、个人项目、下载的参考素材与依赖本机插件的 Illustrator 桥接未随仓库分发。
 
 ## 代码与创作方法
 
@@ -96,7 +93,7 @@ npm.cmd run dev --prefix frontend
 
 ## 验证
 
-从仓库根目录运行。离线测试使用模拟模型响应和临时文件，部分集成用例会启动本地 Edge 与 FFmpeg。两个依赖历史项目的回放用例默认跳过。
+从仓库根目录运行。离线测试使用模拟模型响应和临时文件，部分集成用例会启动本地 Edge 与 FFmpeg。有 1 项依赖历史项目的回放用例默认跳过。
 
 ```powershell
 .\.venv\Scripts\python.exe -B -X utf8 -m unittest server.test_local

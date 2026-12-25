@@ -122,7 +122,7 @@ def export(root, rows, state=None, pending=()):
     page = """<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>参考板与审片 · V5.4</title>
     <style>body{max-width:1100px;margin:auto;padding:32px 18px;background:#f7f7f5;color:#203248;font:15px/1.65 system-ui}article{padding:22px;background:white;margin-bottom:24px;border-radius:10px;overflow-wrap:anywhere}div{display:flex;gap:12px;flex-wrap:wrap}figure{margin:0;width:30%;min-width:190px;flex-grow:1}img{width:100%;object-fit:contain;max-height:430px;cursor:zoom-in}img:active{max-height:none}figure:has(img:active){width:100%}pre{white-space:pre-wrap;font:inherit}a,small{color:#185793}h2{font-size:19px}</style>
     <style>article:target{outline:2px solid #247a75}summary{padding:10px 0;cursor:pointer;color:#185793}article a{scroll-margin-top:12px}article{scroll-margin-top:16px}</style>
-    <h1>参考板与审片 · V5.4W</h1><p>点击来源核对参考图，按住图片可放大。看过的画面与实际发送的附件分开记录。网页链接不能证明看过视频，公开图片的发布授权需另行确认。</p>"""
+    <h1>参考板与审片 · V5.4V</h1><p>点击来源核对参考图，按住图片可放大。看过的画面与实际发送的附件分开记录。网页链接不能证明看过视频，公开图片的发布授权需另行确认。</p>"""
     dest = Path(root) / "研究资料.html"
     tmp = dest.with_suffix(".html.tmp")
     tmp.write_text(page + "".join(blocks) + "</html>", encoding="utf8")

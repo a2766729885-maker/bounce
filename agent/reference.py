@@ -1,4 +1,4 @@
-"""Traceable visual evidence, review and user decisions."""
+"""V5.4V: one retrieval call, one visual board. Bind the board to outgoing images."""
 from copy import deepcopy
 import hashlib
 import json
@@ -464,7 +464,7 @@ def collect(s,turn,c,data):
                 **{k:data[k] for k in ("retry_fit","film_candidates") if k in data},
                 note="依据已取得的画面" if data["findings"] else "本轮未采用参考"))
         return
-    if director_study.enabled(s) and not cfg.get("autonomous") and data.get("images") and c["name"]!=development.NAME:
+    if director_study.enabled(s) and data.get("images") and c["name"]!=development.NAME:
         cfg.pop("bad_study",None)
         if not director_study.prior(s) or director_study.retry_fit(s):
             data["next"]="先用 study_reference 研究原作。需要时先复看或换参考，暂不提交本片拍法。"
@@ -674,7 +674,7 @@ def stage_choice(s,calls,topics,fork=None):
     try:
         a=fork[1] if fork else json.loads(calls[i-1]["arguments"])
         topic=a["topic"]
-        if topic not in topics or (not s["ref"].get("autonomous") and choice_answered(s,topic) and not (co_selection.enabled(s) and topic=="创意方向")):
+        if topic not in topics or (choice_answered(s,topic) and not (co_selection.enabled(s) and topic=="创意方向")):
             raise ValueError("本阶段无需重复询问，请按已有答复继续。")
         board.require_text(a,["question"])
         options=[]
@@ -707,10 +707,6 @@ def ask(s,a):
         if key in s["ref"].get("skip",[]) or any(z["key"]==key for z in opts):
             raise ValueError("请换不同的作品")
         opts.append({**x,"key":key,**card_data(s,x)})
-    if s["ref"].get("autonomous"):
-        if not 1<=len(opts)<=12:
-            raise ValueError("请提供 1 至 12 张可看的候选图")
-        return dict(look=dict(question=a["question"],options=opts))
     if not 2<=len(opts)<=4:
         raise ValueError("展示 2 至 4 个方向")
     return dict(look=dict(question="哪张更接近你喜欢的感觉？",options=opts))
@@ -777,9 +773,6 @@ def select(s,index,note):
 
 
 def bind(root,s,c,b):
-    if s["ref"].get("autonomous"):
-        import visual_plan
-        return visual_plan.bind(root,s,c,b)
     a=json.loads(c["arguments"])
     nums=list(dict.fromkeys(a["cards"]))
     board.require_text(a,["reason","prompt"])
@@ -843,9 +836,6 @@ def bind(root,s,c,b):
 
 
 def prepare(root,s,calls):
-    if s["ref"].get("autonomous"):
-        import autonomy
-        return autonomy.prepare(root,s,calls)
     if (director_study.shots(s) and any(c["name"]==board.SET for c in calls)
             and any(c["name"] in (works.FIND,OPEN,"search_videos") for c in calls)):
         return {i:(dict(error="先取得新的参考画面，再决定分镜。",no_charge=True,not_sent=True),[])
@@ -911,10 +901,7 @@ def record(s,calls,results,turn):
             continue
         if (c["name"]==CHOICE or fork) and s.get("look"):
             s["prior_look"]=s["look"]
-        if c["name"]==ASK and data.get("look",{}).get("pool"):
-            s.setdefault("pool_history",[]).append(data["look"])
-            s.pop("pool_retry",None)
-        if (c["name"] in (ASK,CHOICE) or fork) and data.get("look"):
+        if c["name"] in (ASK,CHOICE) or fork:
             s.update(status="choosing",look=data["look"])
         if c["name"]=="render_image" and data.get("file"):
             a=json.loads(c["arguments"])
@@ -972,9 +959,9 @@ def finish(root,s,answer):
     latest=(board.active_boards(s) or [{}])[-1]
     if latest.get("product","").startswith("仅示意"):
         answer+="\n\n实物参考缺口 · "+latest["product"]
-    if not s["ref"].get("autonomous") and not available(s):
+    if not available(s):
         answer="本次没有读到可用参考画面。"+("已按要求试做。" if s["ref"].get("draft_only") or s["ref"]["offline"] else "可回复“继续找”或“无参考试做”。")+"\n\n"+answer
-    elif not s["ref"].get("autonomous") and not any("time" in x for e in s.get("evidence",{}).values() for x in e.get("media",[])):
+    elif not any("time" in x for e in s.get("evidence",{}).values() for x in e.get("media",[])):
         answer+="\n\n本次只取得静态参考。没有从原片核实剪辑节奏。"
     renders=s.get("renders",[])
     edits=s.get("edits",[])
