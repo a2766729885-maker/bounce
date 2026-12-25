@@ -1,0 +1,319 @@
+.plan {
+  --pad: 18px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin: 16px 0 22px;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.66;
+  overflow-wrap: anywhere;
+  background: var(--paper);
+}
+.plan .heading {
+  display: flex;
+  width: 100%;
+  padding: 14px var(--pad);
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 16px;
+  background: var(--paper);
+  border-radius: 14px;
+}
+.plan .heading:hover {
+  background: var(--soft);
+}
+.heading[aria-expanded="true"] {
+  border-radius: 14px 14px 0 0;
+}
+.heading[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.heading span {
+  margin-left: auto;
+  color: var(--body);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.direction {
+  font-size: 15px;
+  color: var(--ink);
+  padding: 14px var(--pad) 6px;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--pad);
+  gap: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.nav button[aria-pressed] {
+  color: var(--sub);
+  padding: 9px 0;
+  border-bottom: 2px solid transparent;
+}
+.nav button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.plan .link {
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--accent);
+  margin-left: 6px;
+  gap: 1px;
+}
+.link:hover,
+.still:hover,
+.why summary:hover {
+  text-decoration: underline;
+}
+.nav .link {
+  margin-left: auto;
+}
+.overview,
+.sheet {
+  margin: 0 var(--pad);
+  padding: 3px 0 6px;
+}
+.overview table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  border-collapse: collapse;
+}
+.overview th,
+.overview td {
+  padding: 11px 12px 11px 0;
+  vertical-align: top;
+}
+.overview thead {
+  color: var(--sub);
+  font-size: 13px;
+}
+.overview thead th:first-child {
+  width: 112px;
+}
+.overview thead th:last-child {
+  width: 31%;
+}
+.overview tr > :last-child {
+  padding-right: 0;
+}
+.overview .basis {
+  color: var(--body);
+  font-size: 13px;
+}
+.basisRef,
+.basisRef button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  text-align: left;
+}
+.basisRef {
+  display: flex;
+  color: var(--accent);
+}
+.basisItem + .basisItem {
+  margin-top: 6px;
+}
+.basisItem summary {
+  color: var(--accent);
+  cursor: pointer;
+  list-style: revert;
+  list-style-position: inside;
+}
+.basisRef img {
+  width: 62px;
+  height: 54px;
+  object-fit: contain;
+  border-radius: 7px;
+  background: var(--soft);
+}
+.origin small {
+  color: var(--sub);
+  font-size: 12px;
+}
+.shot,
+.reference {
+  display: grid;
+  grid-template-columns: 106px minmax(0, 1fr);
+  gap: 16px;
+  padding: 11px 0;
+}
+.overview tbody tr,
+.sheet article + article {
+  border-top: 1px solid var(--line);
+}
+.overview tbody th,
+.shot p > span,
+.reference b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.overview .note th,
+.overview .note td,
+.missing {
+  color: var(--warning);
+}
+.missing {
+  font-size: 12px;
+  display: inline-block;
+  background: var(--alert-bg);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.empty,
+.legacy,
+.record {
+  color: var(--sub);
+  font-size: 13px;
+}
+.legacy {
+  padding: 0 var(--pad) 12px;
+  font-size: 12px;
+}
+.sheet p + p {
+  margin-top: 5px;
+}
+.rhythm,
+.check {
+  background: var(--soft);
+  padding: 10px 12px;
+  border-radius: 9px;
+  margin: 10px 0;
+}
+.cue b {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.segment {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+}
+.plan .still {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--accent);
+}
+.still img,
+.reference img {
+  background: var(--soft);
+  width: 106px;
+  border-radius: 8px;
+  object-fit: contain;
+  aspect-ratio: 16/9;
+}
+.reference img {
+  aspect-ratio: 1;
+}
+.reference button:first-child {
+  align-self: start;
+}
+.shot p > span,
+.check b {
+  margin-right: 8px;
+}
+.why,
+.revision {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.why {
+  padding: 9px 12px;
+  background: var(--soft);
+  border-radius: 8px;
+}
+.why > div {
+  margin-top: 3px;
+}
+.why details {
+  margin-top: 5px;
+}
+.why summary {
+  list-style: revert;
+  list-style-position: inside;
+  color: var(--accent);
+}
+.revision {
+  padding-left: 10px;
+  border-left: 2px solid var(--focus);
+}
+.revision b {
+  color: var(--accent);
+}
+@media (max-width: 700px) {
+  .overview thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .overview tbody tr {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 6px;
+    padding: 11px 0;
+  }
+  .overview tbody th,
+  .overview tbody td {
+    padding: 0;
+  }
+  .overview .basis {
+    grid-column: 2;
+  }
+  .basis::before {
+    content: "设计依据";
+    display: block;
+    font-weight: 600;
+  }
+}
+@media (max-width: 580px) {
+  .plan {
+    --pad: 12px;
+  }
+  .nav {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .reference {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 9px;
+  }
+  .shot {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .cue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cue .still {
+    flex-direction: row;
+    margin: 0;
+    gap: 6px;
+  }
+  .still img {
+    width: 58px;
+  }
+}
+@media (max-width: 380px) {
+  .nav {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav .link svg {
+    display: none;
+  }
+}

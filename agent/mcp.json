@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "studio": {
+      "command": "{python}",
+      "args": [
+        "-B",
+        "-X",
+        "utf8",
+        "{here}/studio_mcp.py",
+        "{project}"
+      ],
+      "enabled": true,
+      "allow": [
+        "*"
+      ]
+    }
+  }
+}

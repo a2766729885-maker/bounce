@@ -1,0 +1,141 @@
+.pool {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.gallery,
+.films {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gallery {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 165px), 1fr));
+}
+.pool article {
+  position: relative;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.pool .selected {
+  border-color: var(--accent);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.strip {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-radius: 8px;
+}
+.strip button {
+  position: relative;
+  width: 100%;
+  background: var(--soft);
+}
+.strip img,
+.toggle img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+.films .strip button {
+  flex: 1 0 125px;
+  max-width: 260px;
+}
+.films .strip img {
+  aspect-ratio: 16 / 9;
+}
+.strip svg {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  color: white;
+  filter: drop-shadow(0 1px 2px #333);
+}
+.pool .toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  text-align: left;
+  font-weight: 600;
+  width: 100%;
+}
+.toggle img {
+  border-radius: 8px;
+  background: var(--soft);
+}
+.toggle span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 4px;
+  min-height: 43px;
+}
+.pool .expand {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  padding: 7px;
+  background: #10131b99;
+  border-radius: 7px;
+  color: white;
+}
+.pool .expand:hover {
+  background: var(--paper);
+}
+.toggle b {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  flex: none;
+  font-size: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  color: var(--accent);
+}
+.films .toggle b {
+  border-radius: 50%;
+}
+.selected .toggle b {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.pool a,
+.pool p {
+  padding: 0 5px 5px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.pool a {
+  color: var(--accent);
+}
+.confirm {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  background: var(--canvas);
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding: 12px 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--sub);
+  font-size: 13px;
+}
+.confirm button {
+  flex-shrink: 0;
+}
+@media (max-width: 470px) {
+  .gallery {
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
