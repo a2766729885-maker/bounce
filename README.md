@@ -1,40 +1,49 @@
-# Bounce
+<h1 align="center"><img src="frontend/src/app/icon.svg" width="38" height="38" align="absmiddle" alt=""> Bounce</h1>
 
-**对话式 AI 广告创作工作台** · V5.4W · Windows · [MIT](LICENSE)
+<p align="center">
+  <strong>对话式 AI 广告创作工作台</strong><br>
+  从一句想法开始，和 AI 一起挑参考、设计分镜、修改画面，确认后再生成视频。
+</p>
 
-用一句话描述想拍的短片。Bounce 可以查找参考作品、分析镜头、提出创意，和你一起确定画面，再准备图片和视频生成请求。你可以随时提出修改意见，也可以把具体的创作选择交给 Agent。
+<p align="center">
+  <a href="docs/last-bell/README.md">创作案例</a>　·　<a href="#本地运行">本地运行</a>　·　<a href="#代码与创作方法">Agent 设计</a>
+</p>
 
-[主线 V5.4W](https://github.com/a2766729885-maker/bounce/tree/main) · [导演创作 V5.4T](https://github.com/a2766729885-maker/bounce/tree/v5.4t) · [参考共选 V5.4V](https://github.com/a2766729885-maker/bounce/tree/v5.4v)
-
-## 界面预览 · 《最后一声，我来》
-
-[查看完整案例](docs/last-bell/README.md)　·　[分镜与审片](docs/last-bell/shots.png)　·　[视频草稿](docs/last-bell/settings.png)
-
-[![Bounce 深色工作台，用户提出圣诞广告需求，Agent 在对话里展示红袖与银铃的概念画面](docs/last-bell/workspace.png)](docs/last-bell/README.md)
-
-**15 秒里，谁唱最后一声？** 她拨响三只银铃，红袖上的三道白纹随动作展开。等到下一拍，她一把托住铃，自己唱出最后一音。手一松，铃又抢答了一声。
-
-这是用 V5.4T 制作的 adidas Originals 非官方概念提案。图中为 AI 静态试帧，视频草稿尚未提交。点击上图可查看参考取舍、三个镜头和试帧后的修改。
+![Bounce 深色首页，可输入创意、添加素材，或从运动时尚、香氛、汽车与手绘动画四个示例开始](docs/home-dark.png)
 
 <details>
-<summary>查看 V5.4W 浅色首页 · 输入需求、添加素材或从创作灵感开始</summary>
+<summary>查看浅色首页</summary>
 
-![Bounce 浅色首页，含对话输入框、素材入口和四个灵感示例](docs/home.png)
+![Bounce 浅色首页，白色背景与绿色主题](docs/home.png)
 
 </details>
 
-## 从一条需求开始
+## 创作案例 · 《最后一声，我来》
 
-> 给一家独立咖啡店做一支 15 秒广告。想拍出早高峰里难得的一分钟安静。先让我选创意和主参考，暂不生成图片和视频。
+**adidas Originals** · 15 秒圣诞提案 · 非官方
 
-- **找参考**　可以从零开始，也可以带上商品图、场景或已有视频。Agent 结合创作问题找作品，在可访问的片源上抽帧、复看局部片段。
-- **一起决定怎么拍**　比较创意、主参考和视觉方向。直接说「我只喜欢这张的光线，保留人物动作，换个空间」，让 Agent 在原项目里调整。
-- **检查方案**　在参考板和分镜里查看景别、动作、机位和节奏。展开每轮记录，可以区分哪些图用于研究，哪些作为附件发给了模型。
-- **控制生成**　图片可以逐批确认或设置自动出图额度。视频先展示可编辑的草稿，可调整模型、时长、提示词及参考素材，确认后才提交。可以暂缓某一段，后续回到对话继续改稿。
+怎样让观众记住红外套上的三道白纹？在这版构想里，宋雨琦伸手拨响三只银铃，袖纹随手臂展开。下一拍，她托住铃，抢唱最后一个音。刚一松手，铃又响了一声。
+
+![《最后一声，我来》的完整对话界面，包含用户需求、初步创意、红袖与银铃的 AI 静态试帧和改稿输入框](docs/last-bell/workspace.png)
+
+**这张 AI 试帧为什么留到第 9 秒？** 开场就让她托住铃，会提前揭晓抢唱的动作。Bounce V5.4T 把这张图用作第三个镜头的构图参考，前两镜先让观众听见一只铃，再看清三只铃的位置。
+
+[**完整案例 →**](docs/last-bell/README.md)　[分镜表](docs/last-bell/README.md#分镜表)　[视频草稿（未提交）](docs/last-bell/README.md#视频草稿)
+
+## 和 Bounce 一起创作
+
+- **找参考**　带上自己的素材，或让 Agent 搜索广告片和摄影作品。它可以逐秒抽帧、复看局部片段，分析动作和剪辑节奏。
+- **定方向**　比较创意、主参考和视觉方向，选图或直接说出偏好。例如「只留这张图的侧光，把影棚换成夜里的街角」。
+- **看依据**　在参考板和分镜表里查看每个镜头的景别、机位和切点。展开决策记录，看看哪些图用于研究，哪些随请求发给了生成模型。
+- **改草稿**　图片可以逐批确认或设置自动出图额度。视频提交前可以换参考图、改提示词和生成参数，也可以暂缓某一段，回到对话继续改。
 
 ## 本地运行
 
-本仓库提供 V5.4W 的独立 Web 版本。建议使用 Windows 11、64 位 Python 3.13、Node.js 24（含 npm）和 Microsoft Edge。公开网页取景和本地 Three.js 渲染使用 Edge，部分排版与剪辑功能依赖 Windows 字体和进程接口。
+**主线 V5.4W（当前分支）** · [导演创作 V5.4T](https://github.com/a2766729885-maker/bounce/tree/v5.4t) · [参考共选 V5.4V](https://github.com/a2766729885-maker/bounce/tree/v5.4v)
+
+建议使用 Windows 11、64 位 Python 3.13、Node.js 24（含 npm）和 Microsoft Edge。公开网页取景和本地 Three.js 渲染使用 Edge，部分排版与剪辑功能依赖 Windows 字体和进程接口。
+
+只体验界面时，可以先跳过[模型配置](#2-配置模型)，安装后直接[启动工作台](#3-启动)。实际调用模型可能产生费用。
 
 ### 1. 安装
 
