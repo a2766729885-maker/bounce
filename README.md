@@ -4,14 +4,24 @@
 
 用一句话描述想拍的短片。Bounce 可以查找参考作品、分析镜头、提出创意，和你一起确定画面，再准备图片和视频生成请求。你可以随时提出修改意见，也可以把具体的创作选择交给 Agent。
 
-<p>
-  <img src="frontend/public/inspiration/run.png" width="24%" alt="运动时尚">
-  <img src="frontend/public/inspiration/scent.png" width="24%" alt="森林香氛">
-  <img src="frontend/public/inspiration/drive.png" width="24%" alt="峡谷汽车">
-  <img src="frontend/public/inspiration/sky.png" width="24%" alt="水上飞机">
-</p>
+[主线 V5.4W](https://github.com/a2766729885-maker/bounce/tree/main) · [导演创作 V5.4T](https://github.com/a2766729885-maker/bounce/tree/v5.4t) · [参考共选 V5.4V](https://github.com/a2766729885-maker/bounce/tree/v5.4v)
 
-*上图为工作台内置的四张创作灵感示例。*
+## 界面预览 · 《最后一声，我来》
+
+[查看完整案例](docs/last-bell/README.md)　·　[分镜与审片](docs/last-bell/shots.png)　·　[视频草稿](docs/last-bell/settings.png)
+
+[![Bounce 深色工作台，用户提出圣诞广告需求，Agent 在对话里展示红袖与银铃的概念画面](docs/last-bell/workspace.png)](docs/last-bell/README.md)
+
+**15 秒里，谁唱最后一声？** 她拨响三只银铃，红袖上的三道白纹随动作展开。等到下一拍，她一把托住铃，自己唱出最后一音。手一松，铃又抢答了一声。
+
+这是用 V5.4T 制作的 adidas Originals 非官方概念提案。图中为 AI 静态试帧，视频草稿尚未提交。点击上图可查看参考取舍、三个镜头和试帧后的修改。
+
+<details>
+<summary>查看 V5.4W 浅色首页 · 输入需求、添加素材或从创作灵感开始</summary>
+
+![Bounce 浅色首页，含对话输入框、素材入口和四个灵感示例](docs/home.png)
+
+</details>
 
 ## 从一条需求开始
 
